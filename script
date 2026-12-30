@@ -1,0 +1,118 @@
+CREATE DATABASE MyCompany_Clinical_Trial;
+USE MyCompany_Clinical_Trial;
+CREATE TABLE Clinical_Trial_Records (
+    Hospital_ID VARCHAR(10) PRIMARY KEY,
+    Patient_Dropouts INT,
+    Serious_Adverse_Events INT,
+    Delayed_Data_Entries INT,
+    Protocol_Deviations INT
+);
+
+INSERT INTO Clinical_Trial_Records
+(Hospital_ID, Patient_Dropouts, Serious_Adverse_Events,
+ Delayed_Data_Entries, Protocol_Deviations)
+VALUES
+('H001', 2, 1, 5, 2),
+('H002', 4, 2, 8, 3),
+('H003', 1, 0, 3, 1),
+('H004', 5, 3, 12, 4),
+('H005', 2, 1, 4, 2),
+('H006', 3, 2, 7, 3),
+('H007', 6, 4, 15, 6),
+('H008', 1, 1, 2, 1),
+('H009', 3, 0, 6, 2),
+('H010', 4, 2, 10, 4),
+('H011', 2, 1, 5, 2),
+('H012', 7, 5, 18, 8),
+('H013', 1, 0, 3, 1),
+('H014', 3, 2, 9, 3),
+('H015', 5, 3, 13, 5),
+('H016', 2, 1, 4, 2),
+('H017', 4, 2, 11, 4),
+('H018', 1, 0, 2, 1),
+('H019', 6, 3, 16, 7),
+('H020', 2, 1, 5, 2);
+
+SELECT * FROM Clinical_Trial_Records;
+
+SELECT COUNT(*) AS Total_Hospitals 
+FROM Clinical_Trial_Records;
+
+#Which hospital has maximum patient dropouts?
+SELECT
+    Hospital_ID,
+    Patient_Dropouts
+FROM Clinical_Trial_Records
+ORDER BY Patient_Dropouts DESC
+LIMIT 1;
+#            OR
+SELECT Hospital_ID, Patient_Dropouts
+FROM Clinical_Trial_Records
+WHERE Patient_Dropouts = (
+    SELECT MAX(Patient_Dropouts)
+    FROM Clinical_Trial_Records
+);
+
+#How many total serious adverse events were reported?
+SELECT
+    SUM(Serious_Adverse_Events) AS Total_Serious_Events
+FROM Clinical_Trial_Records;
+
+#How many serious adverse events were reported by hospitals with more than 2 events?
+
+SELECT
+    SUM(Serious_Adverse_Events) AS Total_Events
+FROM Clinical_Trial_Records
+WHERE Serious_Adverse_Events > 2;
+
+#What is the average number of delayed data entries?
+
+SELECT
+    AVG(Delayed_Data_Entries) AS Average_Delayed_Entries
+FROM Clinical_Trial_Records;
+
+#To know the average delayed entries only among hospitals with more than 5 patient dropouts?
+
+SELECT
+AVG(Delayed_Data_Entries) AS Average_Delays
+FROM Clinical_Trial_Records
+WHERE Patient_Dropouts > 5;
+
+#Which hospitals have more than 3 protocol deviations?
+
+SELECT
+    Hospital_ID,
+    Protocol_Deviations
+FROM Clinical_Trial_Records
+WHERE Protocol_Deviations > 3;
+
+#for hospitals having between 3 and 6 deviations, including both 3 and 6
+SELECT *
+FROM Clinical_Trial_Records
+WHERE Protocol_Deviations BETWEEN 3 AND 6;
+
+#How many hospitals reported zero serious adverse events?
+
+SELECT
+    COUNT(*) Hospitals_With_Zero_Events
+FROM Clinical_Trial_Records
+WHERE Serious_Adverse_Events = 0;
+
+#How many hospitals reported at least one serious adverse event?
+SELECT COUNT(*) AS Hospitals_With_Events
+FROM Clinical_Trial_Records
+WHERE Serious_Adverse_Events > 0;
+
+#What is the combined operational issue count per hospital?
+
+SELECT
+    Hospital_ID,
+    Patient_Dropouts +
+    Serious_Adverse_Events +
+    Delayed_Data_Entries +
+    Protocol_Deviations
+
+    AS Total_Operational_Issues
+
+FROM Clinical_Trial_Records
+ORDER BY Total_Operational_Issues DESC;
